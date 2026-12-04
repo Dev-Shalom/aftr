@@ -52,7 +52,7 @@ EAS gives you a link to download the APK. Free builds can queue for a while, and
    ```
 `node_modules` and build folders are already excluded by `.gitignore`.
 
-## Project layout
+## Project layout.
 
 ```
 app/                 screens (Expo Router)
