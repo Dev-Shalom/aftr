@@ -1,0 +1,23 @@
+{
+  "expo": {
+    "name": "AFTR",
+    "slug": "aftr",
+    "scheme": "aftr",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "dark",
+    "icon": "./assets/icon.png",
+    "backgroundColor": "#000000",
+    "plugins": [
+      "expo-router",
+      "expo-font",
+      "expo-audio",
+      ["expo-splash-screen", { "image": "./assets/splash-icon.png", "imageWidth": 180, "backgroundColor": "#000000" }]
+    ],
+    "android": {
+      "package": "com.aftr.fitness",
+      "adaptiveIcon": { "foregroundImage": "./assets/adaptive-icon.png", "backgroundColor": "#000000" }
+    },
+    "ios": { "bundleIdentifier": "com.aftr.fitness" }
+  }
+}
