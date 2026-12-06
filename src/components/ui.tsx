@@ -1,10 +1,17 @@
-import React from 'react';
-import { Pressable, StyleProp, Text, TextProps, TextStyle, View, ViewStyle } from 'react-native';
+import React, { useEffect } from 'react';
+import { Pressable, StyleProp, TextProps, TextStyle, View, ViewStyle, Text } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import * as Haptics from 'expo-haptics';
-import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
+import Animated, {
+  interpolateColor,
+  useAnimatedStyle,
+  useSharedValue,
+  withSpring,
+  withTiming,
+} from 'react-native-reanimated';
 import { useTheme } from '../theme/ThemeProvider';
 import { useSettings } from '../store/settings';
+import { EASE_OUT, SPRING } from '../lib/motion';
 
 type Variant = 'display' | 'title' | 'headline' | 'body' | 'caption';
 
@@ -37,6 +44,39 @@ export function haptic(kind: 'tick' | 'light' | 'medium' | 'success' = 'light') 
   else Haptics.impactAsync(kind === 'light' ? Haptics.ImpactFeedbackStyle.Light : Haptics.ImpactFeedbackStyle.Medium);
 }
 
+/** Anything tappable gets the same soft press-in and spring release. */
+export function PressableScale({
+  children,
+  onPress,
+  disabled,
+  scaleTo = 0.97,
+  style,
+  feedback = 'light',
+}: {
+  children: React.ReactNode;
+  onPress?: () => void;
+  disabled?: boolean;
+  scaleTo?: number;
+  style?: StyleProp<ViewStyle>;
+  feedback?: 'tick' | 'light' | 'medium' | null;
+}) {
+  const scale = useSharedValue(1);
+  const anim = useAnimatedStyle(() => ({ transform: [{ scale: scale.value }] }));
+  return (
+    <Pressable
+      disabled={disabled}
+      onPressIn={() => (scale.value = withSpring(scaleTo, SPRING.snappy))}
+      onPressOut={() => (scale.value = withSpring(1, SPRING.snappy))}
+      onPress={() => {
+        if (feedback) haptic(feedback);
+        onPress?.();
+      }}
+    >
+      <Animated.View style={[anim, style]}>{children}</Animated.View>
+    </Pressable>
+  );
+}
+
 export function Button({
   label,
   onPress,
@@ -51,19 +91,19 @@ export function Button({
   style?: StyleProp<ViewStyle>;
 }) {
   const { c, f, accent, onAccent } = useTheme();
-  const scale = useSharedValue(1);
-  const anim = useAnimatedStyle(() => ({ transform: [{ scale: scale.value }] }));
   const primary = variant === 'primary';
+  const en = useSharedValue(disabled ? 0 : 1);
+  useEffect(() => {
+    en.value = withTiming(disabled ? 0 : 1, { duration: 260, easing: EASE_OUT });
+  }, [disabled, en]);
+  const box = useAnimatedStyle(() => ({
+    backgroundColor: primary ? interpolateColor(en.value, [0, 1], [c.surface2, accent]) : 'transparent',
+  }));
+  const text = useAnimatedStyle(() => ({
+    color: primary ? interpolateColor(en.value, [0, 1], [c.textFaint, onAccent]) : c.text,
+  }));
   return (
-    <Pressable
-      disabled={disabled}
-      onPressIn={() => (scale.value = withSpring(0.97, { damping: 18, stiffness: 320, mass: 0.8 }))}
-      onPressOut={() => (scale.value = withSpring(1, { damping: 18, stiffness: 320, mass: 0.8 }))}
-      onPress={() => {
-        haptic('light');
-        onPress();
-      }}
-    >
+    <PressableScale disabled={disabled} onPress={onPress} style={style} feedback="light">
       <Animated.View
         style={[
           {
@@ -72,19 +112,15 @@ export function Button({
             alignItems: 'center',
             justifyContent: 'center',
             paddingHorizontal: 20,
-            backgroundColor: primary ? (disabled ? c.surface2 : accent) : 'transparent',
             borderWidth: primary ? 0 : 1,
             borderColor: c.border,
           },
-          anim,
-          style,
+          box,
         ]}
       >
-        <Text style={{ fontFamily: f.bodySemi, fontSize: 16, color: primary ? (disabled ? c.textFaint : onAccent) : c.text }}>
-          {label}
-        </Text>
+        <Animated.Text style={[{ fontFamily: f.bodySemi, fontSize: 16 }, text]}>{label}</Animated.Text>
       </Animated.View>
-    </Pressable>
+    </PressableScale>
   );
 }
 
@@ -99,5 +135,33 @@ export function Card({ children, style, active }: { children: React.ReactNode; s
     >
       {children}
     </View>
+  );
+}
+
+/** Selectable card: border and fill ease between states instead of snapping. */
+export function OptionCard({
+  on,
+  onPress,
+  children,
+  style,
+}: {
+  on: boolean;
+  onPress: () => void;
+  children: React.ReactNode;
+  style?: StyleProp<ViewStyle>;
+}) {
+  const { c, accent, accentSoft } = useTheme();
+  const p = useSharedValue(on ? 1 : 0);
+  useEffect(() => {
+    p.value = withTiming(on ? 1 : 0, { duration: 240, easing: EASE_OUT });
+  }, [on, p]);
+  const box = useAnimatedStyle(() => ({
+    borderColor: interpolateColor(p.value, [0, 1], [c.border, accent]),
+    backgroundColor: interpolateColor(p.value, [0, 1], [c.surface1, accentSoft]),
+  }));
+  return (
+    <PressableScale onPress={onPress} scaleTo={0.98} feedback="tick" style={style}>
+      <Animated.View style={[{ borderRadius: 10, borderWidth: 1, padding: 16 }, box]}>{children}</Animated.View>
+    </PressableScale>
   );
 }

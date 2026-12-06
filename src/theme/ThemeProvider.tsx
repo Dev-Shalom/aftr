@@ -3,6 +3,12 @@ import { Animated } from 'react-native';
 import { BASE, FONT_BODY, THEMES, ThemeId } from './themes';
 import { useSettings } from '../store/settings';
 
+function mix(a: string, b: string, t: number) {
+  const pa = [1, 3, 5].map((i) => parseInt(a.slice(i, i + 2), 16));
+  const pb = [1, 3, 5].map((i) => parseInt(b.slice(i, i + 2), 16));
+  return '#' + pa.map((v, i) => Math.round(v + (pb[i] - v) * t).toString(16).padStart(2, '0')).join('');
+}
+
 function make(id: ThemeId) {
   const t = THEMES[id];
   const tint = (a: number) =>
@@ -12,6 +18,7 @@ function make(id: ThemeId) {
     c: BASE,
     accent: t.accent,
     onAccent: t.onAccent,
+    accentSoft: mix(BASE.surface1, t.accent, 0.1),
     tint,
     f: {
       heading: t.headingBold,

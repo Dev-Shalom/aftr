@@ -15,6 +15,14 @@ Built with Expo (React Native) + TypeScript. Android first, iOS later. Works off
 
 Not built yet: workout logger, reminders, stat decay, rank promotion trials, cloud sync, Pro paywall.
 
+## Motion
+
+- Onboarding is one continuous flow: a persistent progress bar and Apple-style push transitions between steps (Back reverses the direction).
+- "Get started" pulls the intro art into the centre, then a doorway ring opens onto the first question.
+- Finishing onboarding fades out, then Today builds in with staggered motion and a second doorway ring.
+- Cards, tabs, streak nodes, XP and stat bars all animate between states.
+- Custom transitions run on Android and iOS. The browser preview uses simpler built-in equivalents, so judge the real motion on your phone.
+
 ## Run it on your Android phone
 
 1. Install Node.js (LTS) from https://nodejs.org
@@ -52,7 +60,7 @@ EAS gives you a link to download the APK. Free builds can queue for a while, and
    ```
 `node_modules` and build folders are already excluded by `.gitignore`.
 
-## Project layout.
+## Project layout
 
 ```
 app/                 screens (Expo Router)
@@ -70,4 +78,4 @@ assets/              logo.svg, chevron.svg, app icons, click sound
 
 - Android package name: `com.aftr.fitness` (in `app.json`). Change it before your first Play Store upload if you want a different one. It cannot be changed after publishing.
 - In development builds all Pro themes are unlocked so you can test them. In a release build they show as Pro.
-- `assets/logo.svg` is a recreation of the AFTR wordmark. Replace the files in `assets/` and the paths in `src/components/Logo.tsx` if you get the original from a designer.
+- `assets/logo.svg` and `src/components/Logo.tsx` are traced from your AFTR brand reference screenshot. If you get the original vector from a designer, replace `assets/logo.svg` and the shapes in `src/components/Logo.tsx`.

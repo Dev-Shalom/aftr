@@ -1,7 +1,9 @@
 import React from 'react';
-import { Alert, Pressable, ScrollView, Switch, View } from 'react-native';
+import { Alert, ScrollView, Switch, View } from 'react-native';
+import Animated from 'react-native-reanimated';
+import { tabRise } from '../../src/lib/motion';
 import { useRouter } from 'expo-router';
-import { Button, Card, Screen, T, haptic } from '../../src/components/ui';
+import { Button, Card, OptionCard, Screen, T } from '../../src/components/ui';
 import { DISCIPLINES } from '../../src/data/onboarding';
 import { levelFromXp } from '../../src/engine/levels';
 import { usePlayer } from '../../src/store/player';
@@ -11,7 +13,7 @@ import { THEMES, THEME_ORDER } from '../../src/theme/themes';
 
 export default function Profile() {
   const router = useRouter();
-  const { c, accent, tint } = useTheme();
+  const { c, accent } = useTheme();
   const { themeId, setTheme, sound, setSound, haptics, setHaptics, isPro } = useSettings();
   const age = usePlayer((s) => s.age);
   const disciplines = usePlayer((s) => s.disciplines);
@@ -24,7 +26,6 @@ export default function Profile() {
       Alert.alert('Pro theme', 'This theme is part of AFTR Pro, which is coming soon.');
       return;
     }
-    haptic('tick');
     setTheme(id);
   };
 
@@ -47,8 +48,8 @@ export default function Profile() {
             const t = THEMES[id];
             const on = id === themeId;
             return (
-              <Pressable key={id} onPress={() => choose(id)} style={{ width: '48%' }}>
-                <Card active={on} style={on ? { backgroundColor: tint(0.08) } : undefined}>
+              <Animated.View key={id} entering={tabRise(40 + THEME_ORDER.indexOf(id) * 35)} style={{ width: '48%' }}>
+                <OptionCard on={on} onPress={() => choose(id)}>
                   <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
                     <View style={{ width: 18, height: 18, borderRadius: 999, backgroundColor: t.accent }} />
                     <T v="body" style={{ fontFamily: t.headingBold }}>
@@ -58,8 +59,8 @@ export default function Profile() {
                   <T v="caption" style={{ marginTop: 6 }}>
                     {t.pro && !isPro ? 'Pro' : 'Free'}
                   </T>
-                </Card>
-              </Pressable>
+                </OptionCard>
+              </Animated.View>
             );
           })}
         </View>

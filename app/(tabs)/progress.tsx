@@ -1,5 +1,7 @@
 import React from 'react';
 import { ScrollView, View } from 'react-native';
+import Animated from 'react-native-reanimated';
+import { tabRise } from '../../src/lib/motion';
 import { AttributeBar } from '../../src/components/AttributeBar';
 import { Card, Screen, T } from '../../src/components/ui';
 import { levelFromXp, rankForLevel } from '../../src/engine/levels';
@@ -21,32 +23,40 @@ export default function Progress() {
   const xp = usePlayer((s) => s.xp);
   const attributes = usePlayer((s) => s.attributes);
   const streak = usePlayer((s) => s.streak);
-  const { level } = levelFromXp(xp);
+  const { level, into, need } = levelFromXp(xp);
   return (
     <Screen>
       <ScrollView contentContainerStyle={{ padding: 20, gap: 16 }}>
-        <T v="title">Progress</T>
+        <Animated.View entering={tabRise(0)}>
+          <T v="title">Progress</T>
+        </Animated.View>
+        <Animated.View entering={tabRise(50)}>
         <Card>
           <View style={{ flexDirection: 'row' }}>
             <Stat label="Rank" value={rankForLevel(level)} />
             <Stat label="Level" value={String(level)} />
-            <Stat label="Total XP" value={String(xp)} />
+            <Stat label="Next level in" value={`${need - into} XP`} />
           </View>
         </Card>
+        </Animated.View>
+        <Animated.View entering={tabRise(100)}>
         <Card>
           <T v="headline" style={{ marginBottom: 14 }}>
             Your stats
           </T>
-          {ATTRS.map((a) => (
-            <AttributeBar key={a} name={ATTR_NAMES[a]} value={attributes[a]} />
+          {ATTRS.map((a, i) => (
+            <AttributeBar key={a} name={ATTR_NAMES[a]} value={attributes[a]} delay={160 + i * 90} />
           ))}
         </Card>
+        </Animated.View>
+        <Animated.View entering={tabRise(150)}>
         <Card>
           <View style={{ flexDirection: 'row' }}>
             <Stat label="Current streak" value={`${activeStreak(streak)} days`} />
             <Stat label="Best streak" value={`${streak.best} days`} />
           </View>
         </Card>
+        </Animated.View>
         <T v="caption" color={accent}>
           Stats rise as you complete quests and fall if you stop training for several days.
         </T>

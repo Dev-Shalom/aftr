@@ -1,13 +1,13 @@
-import React, { useEffect, useMemo, useRef } from 'react';
+import React, { memo, useCallback, useEffect, useMemo, useRef } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Animated, {
   Extrapolation,
+  SharedValue,
   interpolate,
   runOnJS,
   useAnimatedScrollHandler,
   useAnimatedStyle,
   useSharedValue,
-  SharedValue,
 } from 'react-native-reanimated';
 import { useAudioPlayer } from 'expo-audio';
 import { useTheme } from '../theme/ThemeProvider';
@@ -17,7 +17,7 @@ import { haptic } from './ui';
 const ITEM_H = 52;
 const VISIBLE = 5;
 
-function Row({ label, index, scrollY }: { label: string; index: number; scrollY: SharedValue<number> }) {
+const Row = memo(function Row({ label, index, scrollY }: { label: string; index: number; scrollY: SharedValue<number> }) {
   const { f, c } = useTheme();
   const style = useAnimatedStyle(() => {
     const d = Math.abs(scrollY.value - index * ITEM_H) / ITEM_H;
@@ -28,12 +28,10 @@ function Row({ label, index, scrollY }: { label: string; index: number; scrollY:
   });
   return (
     <Animated.View style={[{ height: ITEM_H, alignItems: 'center', justifyContent: 'center' }, style]}>
-      <Animated.Text style={{ fontFamily: f.bodySemi, fontSize: 34, color: c.text, fontVariant: ['tabular-nums'] }}>
-        {label}
-      </Animated.Text>
+      <Animated.Text style={{ fontFamily: f.bodySemi, fontSize: 34, color: c.text, fontVariant: ['tabular-nums'] }}>{label}</Animated.Text>
     </Animated.View>
   );
-}
+});
 
 export function WheelPicker({
   min,
@@ -55,6 +53,8 @@ export function WheelPicker({
   const scrollY = useSharedValue(startIndex * ITEM_H);
   const lastIndex = useSharedValue(startIndex);
   const player = useAudioPlayer(require('../../assets/click.wav'));
+  const latest = useRef(onChange);
+  latest.current = onChange;
 
   useEffect(() => {
     const id = requestAnimationFrame(() => ref.current?.scrollTo({ y: startIndex * ITEM_H, animated: false }));
@@ -62,14 +62,17 @@ export function WheelPicker({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const onIndex = (i: number) => {
-    haptic('tick');
-    if (useSettings.getState().sound) {
-      player.seekTo(0);
-      player.play();
-    }
-    onChange(items[i]);
-  };
+  const onIndex = useCallback(
+    (i: number) => {
+      haptic('tick');
+      if (useSettings.getState().sound) {
+        player.seekTo(0);
+        player.play();
+      }
+      latest.current(items[i]);
+    },
+    [items, player],
+  );
 
   const handler = useAnimatedScrollHandler((e) => {
     scrollY.value = e.contentOffset.y;
